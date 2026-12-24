@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Hard Shoulder</title>
+<meta name="description" content="Ten riders. No rules. Oncoming traffic. An original motorbike combat racer that runs in the browser.">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Cooper; src: url(font/heavyi.otf); font-weight: 900; font-style: italic; }
+@font-face { font-family: Cooper; src: url(font/boldi.otf); font-weight: 700; font-style: italic; }
+html, body { margin: 0; height: 100%; background: #0b0b0c; overflow: hidden; touch-action: none; color: #f4efe4; }
+#canvas { display: block; outline: none; }
+#load { position: fixed; inset: 0; background: #0b0b0c; font: italic 900 20px Cooper, "Arial Black", Arial, sans-serif; display: grid; place-items: center; transition: opacity .35s; user-select: none; cursor: default; z-index: 5; }
+#load.off { opacity: 0; pointer-events: none; }
+#box { width: min(1060px, 84vw); transform: rotate(-3deg); }
+h1 { margin: 0; font-size: min(150px, 13.2vw); line-height: .84; letter-spacing: -.035em; }
+h1 span { display: block; }
+h1 span + span { margin-left: .02em; }
+/* the road: tarmac, a white edge line, and a yellow line that gets painted as the game arrives */
+#road { position: relative; margin: 34px 0 20px -4vw; width: calc(100% + 8vw); height: 74px; background: #1d1d20; box-shadow: inset 0 5px 0 #29292d, inset 0 -5px 0 #141416; }
+#road::before { content: ""; position: absolute; left: 0; right: 0; bottom: 10px; height: 4px; background: #d9d4c8; opacity: .55; }
+#line { position: absolute; left: 0; top: 22px; height: 18px; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(#ffb71c 0 6px, transparent 6px 12px, #ffb71c 12px); transition: transform .25s linear; }
+#say { display: flex; justify-content: space-between; font-weight: 700; font-size: min(22px, 3.4vw); }
+#say b { font-weight: 900; color: #ffb71c; font-variant-numeric: tabular-nums; }
+#bad { display: none; background: #d8341f; padding: 18px 24px; font-size: 22px; line-height: 1.35; margin-top: 26px; }
+@media (prefers-reduced-motion: reduce) { #line, #load { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">This game needs a browser with WebGL 2.</canvas>
+<div id="load"><div id="box">
+	<h1><span>HARD</span><span>SHOULDER</span></h1>
+	<div id="road"><div id="line"></div></div>
+	<div id="say"><span id="tip"></span><b id="pct">0%</b></div>
+	<div id="bad" role="alert"></div>
+</div></div>
+<script src="sound.js"></script>
+<script src="unpack.js"></script>
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":134286064,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+GODOT_CONFIG.args.push('--audio-driver', 'Dummy');      // sound.js does the sound
+const $ = id => document.getElementById(id);
+const TIPS = ['KICK RIDERS INTO TRAFFIC. TRAFFIC DOES THE REST.', 'TAKE THE BAT OFF THE PERSON HITTING YOU WITH IT.', 'NEAR MISSES BUILD NERVE. NERVE IS SPEED.', 'THE RED SHOULDER IS FAST. IT IS ALSO WHERE THINGS ARE PARKED.', 'IF THE PATROL STOPS NEXT TO YOU, YOU HAVE STOPPED TOO LONG.', 'CROUCH BEHIND A TRUCK FOR A TOW. NOT FOR TOO LONG.'];
+let tip = Math.random() * TIPS.length | 0;
+$('tip').textContent = TIPS[tip];
+const turn = setInterval(() => { $('tip').textContent = TIPS[++tip % TIPS.length]; }, 4200);
+const part = { game: 0, sound: 0, paint: 0 };
+const show = () => { const k = Math.min(1, part.game * 0.82 + part.paint * 0.13 + part.sound * 0.05); $('line').style.transform = `scaleX(${k})`; $('pct').textContent = Math.floor(k * 100) + '%'; };
+function fail(e) {
+	const m = (e && e.message) || String(e);
+	console.error(e);
+	$('bad').style.display = 'block';
+	$('bad').textContent = location.protocol === 'file:' ? 'Browsers will not load the game straight from a folder. Open it with the play script that came with it.' : 'The game could not start: ' + m;
+}
+HS.ready = () => { part.game = part.sound = part.paint = 1; show(); clearInterval(turn); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 420); if (!/nofocus/.test(location.search)) $('canvas').focus(); };
+// the whole screen, on F.  Asked for right here in the key press, because browsers refuse it anywhere else
+HS.isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+HS.full = () => {
+	const d = document, e = d.documentElement, f = HS.isFull() ? (d.exitFullscreen || d.webkitExitFullscreen) : (e.requestFullscreen || e.webkitRequestFullscreen);
+	try { const p = f && f.call(HS.isFull() ? d : e); if (p && p.catch) p.catch(() => {}); } catch (x) { /* not allowed here */ }
+};
+addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) HS.full(); }, true);
+HS.sounds = HS.snd.boot('audio/').then(() => { part.sound = 1; show(); }).catch(e => console.warn('no sound:', e));
+const PLAN = {"parts":[{"url":"game/road00.bin","size":18069517,"at":0,"packed":6146823},{"url":"game/road01.bin","size":18012714,"at":18066029,"packed":4714082},{"url":"game/road02.bin","size":18014839,"at":36074191,"packed":3049802},{"url":"game/road03.bin","size":18023373,"at":54079322,"packed":2772990},{"url":"game/road04.bin","size":18011540,"at":72093311,"packed":4195608},{"url":"game/road05.bin","size":18011013,"at":90095055,"packed":4258062},{"url":"game/road06.bin","size":18114024,"at":108096320,"packed":6067697},{"url":"game/road07.bin","size":8077268,"at":126209188,"packed":1916546}],"total":134286064,"engine":{"url":"game/engine.bin","size":43699190,"packed":9493793},"packed":42615403,"shaders":{"url":"shaders.bin","size":1378685}};      // tools/squeeze.mjs fills this in for the small build
+async function small() {
+	let got = 0;
+	const tick = n => { got += n; part.game = 0.88 * Math.min(1, got / PLAN.packed); show(); };
+	const wasm = HSpack.gunzip(PLAN.engine.url, PLAN.engine.size, tick), game = HSpack.unpack(PLAN.parts, PLAN.total, tick);
+	const paint = PLAN.shaders && !/nowarm/.test(location.search) ? HSpack.shaders(PLAN.shaders, k => { part.paint = k; show(); }).catch(() => {}) : null;
+	const real = window.fetch;                                      // Godot asks for its engine by address; hand it the unpacked one
+	window.fetch = async (u, o) => String(u).endsWith('index.wasm') ? new Response(await wasm, { headers: { 'Content-Type': 'application/wasm' } }) : real(u, o);
+	const engine = new Engine(GODOT_CONFIG), pck = await game;
+	await Promise.all([engine.init('index'), engine.preloadFile(pck.buffer, 'index.pck')]);
+	window.fetch = real;
+	const drop = await paint;
+	part.paint = 1; show();
+	await new Promise(r => setTimeout(r, 30));                      // let the bar be seen: starting holds the page still for a moment
+	await engine.start({ args: ['--main-pack', 'index.pck', ...GODOT_CONFIG.args] });
+	if (drop) drop();
+}
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) fail('this browser is missing ' + missing.join(', '));
+else if (PLAN && typeof DecompressionStream === 'undefined') fail('this browser is too old to unpack it. A current Chrome, Edge, Safari or Firefox will do');
+else if (PLAN) small().catch(fail);
+else new Engine(GODOT_CONFIG).startGame({ onProgress: (a, b) => { if (b > 0) { part.game = 0.92 * a / b; show(); } } }).catch(fail);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,8 @@
+# Caches that Godot, Python and macOS make for themselves
+godot/.godot/
+__pycache__/
+.DS_Store
+*.blend1
+
+# Work files of tools/build.sh, on their way to web/
+build/

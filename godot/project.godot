@@ -1,0 +1,147 @@
+; Hard Shoulder
+config_version=5
+
+[application]
+
+config/name="Hard Shoulder"
+config/description="Illegal highway racing with your fists."
+config/version="1.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+boot_splash/bg_color=Color(0.035, 0.035, 0.043, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Game="*res://scripts/game.gd"
+Snd="*res://scripts/audio.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/dpi/allow_hidpi=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=false
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+lights_and_shadows/positional_shadow/atlas_size=0
+anti_aliasing/quality/msaa_3d=2
+limits/opengl/max_renderable_elements=131072
+limits/opengl/max_renderable_lights=32
+limits/opengl/max_lights_per_object=8
+environment/defaults/default_clear_color=Color(0.035, 0.035, 0.043, 1)
+
+[shader_globals]
+
+g_sun_dir={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+g_sun_col={
+"type": "vec3",
+"value": Vector3(3, 2.6, 2)
+}
+g_sky_top={
+"type": "vec3",
+"value": Vector3(0.1, 0.2, 0.4)
+}
+g_sky_hor={
+"type": "vec3",
+"value": Vector3(0.6, 0.5, 0.4)
+}
+g_sky_gnd={
+"type": "vec3",
+"value": Vector3(0.15, 0.12, 0.1)
+}
+g_fog_col={
+"type": "vec3",
+"value": Vector3(0.6, 0.45, 0.35)
+}
+g_fog_sun={
+"type": "vec3",
+"value": Vector3(1, 0.7, 0.4)
+}
+g_fog={
+"type": "vec4",
+"value": Vector4(0.0002, 0, 0.01, 0.8)
+}
+g_shadow_mat={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+g_shadow={
+"type": "vec4",
+"value": Vector4(1, 2048, 0.001, 0)
+}
+g_lamp_col={
+"type": "vec3",
+"value": Vector3(1, 0.7, 0.4)
+}
+g_lamp0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_lamp1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_lamp2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_head_pos={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_head_dir={
+"type": "vec4",
+"value": Vector4(0, 0, -1, 0.8)
+}
+g_cop={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_flash={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_flash_col={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+g_grade={
+"type": "vec4",
+"value": Vector4(1, 1, 0.2, 1)
+}
+g_lift={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+g_gain={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+g_wet={
+"type": "float",
+"value": 0.0
+}
+g_time={
+"type": "float",
+"value": 0.0
+}
+g_glow={
+"type": "float",
+"value": 1.0
+}
